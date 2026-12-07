@@ -16,7 +16,7 @@ app.use('/api/batches', batchRoutes);
 app.use('/api/sales', salesRoutes);
 
 //srver port
-const port = 3000;
+const port = process.env.PORT || 3000;
 app.get('/', (req, res)=>{
     res.send('Welcome to the Tiramisu Tracker');
 });
