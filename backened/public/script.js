@@ -85,3 +85,54 @@ new Chart(ctx, {
     .catch(error => {
         console.error('Error fetching sales:', error);
     });
+
+
+const saleForm = document.getElementById('sale-form');
+
+saleForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const saleDate = document.getElementById('saleDate').value;
+    const productName = document.getElementById('productName').value;
+    const portionsSold = Number(document.getElementById('portionsSold').value);
+    const wasted = Number(document.getElementById('wasted').value);
+
+    const date = new Date(`${saleDate}T00:00:00`);
+
+    const saleData = {
+        saleDate,
+        productName,
+        portionsSold,
+        wasted,
+        dayName: date.toLocaleDateString('en-GB', {
+            weekday: 'long'
+        })
+    };
+
+    try {
+        const response = await fetch('/api/sales', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(saleData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message);
+        }
+
+        document.getElementById('sale-message').textContent =
+            'Sale recorded successfully!';
+
+        saleForm.reset();
+
+        window.location.reload();
+
+    } catch (error) {
+        document.getElementById('sale-message').textContent =
+            error.message;
+    }
+});

@@ -30,6 +30,31 @@
 
                 </div>
                 <canvas id="salesChart"></canvas>
+
+                <h3>Record a Sale</h3>
+
+                <form id="sale-form">
+                    <label for="productName">Select Product:</label>
+                    <select id="productName" required>
+                        <option value="">Choose a product</option>
+                        <option value="Classic Tiramisu">Classic Tiramisu</option>
+                        <option value="Alcohol-Free Tiramisu">Alcohol-Free Tiramisu</option>
+                    </select>
+
+                    <label for="portionsSold">Portions Sold:</label>
+                    <input type="number" id="portionsSold" min="1" required>
+
+                    <label for="wasted">Wasted Portions:</label>
+                    <input type="number" id="wasted" min="0" value="0" required>
+
+                    <label for="saleDate">Sale Date:</label>
+                    <input type="date" id="saleDate" required>
+
+                    <button type="submit">Save Sale</button>
+                </form>
+
+                <p id="sale-message"></p>
+
             </section>
         </main>
         <footer>

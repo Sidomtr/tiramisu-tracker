@@ -9,6 +9,7 @@ require('dotenv').config();
 
 //create express app
 const app = express();
+app.use(express.json());
 app.use(express.static('public'));
 app.use('/api/products', productRoutes);
 app.use('/api/ingredients', ingredientsRoutes);
