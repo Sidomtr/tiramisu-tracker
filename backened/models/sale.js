@@ -8,6 +8,11 @@ const saleSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+        batchId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'batch',
+        required: false
+    },
     portionsSold: {
         type: Number,
         required: true,

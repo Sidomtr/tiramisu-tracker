@@ -35,20 +35,44 @@ router.post('/', async (req, res) => {
             });
         }
 
-        const batches = await batch.find({ productName });
+        // Find the latest batch for this product
+        const currentBatch = await batch.findOne({ productName })
+            .sort({ productionDate: -1, _id: -1 });
 
-        const totalProduced = batches.reduce(
-            (total, item) => total + item.portions, 0
-        );
+        if (!currentBatch) {
+            return res.status(404).json({
+                message: 'No production batch found for this product.'
+            });
+        }
 
-        const previousSales = await sale.find({ productName });
+        // Check whether this is the original batch
+        const batchCount = await batch.countDocuments({ productName });
+        const isOriginalBatch = batchCount === 1;
 
-        const alreadyUsed = previousSales.reduce(
+        // Find previous sales linked to this batch
+        const previousSales = await sale.find({
+            batchId: currentBatch._id
+        });
+
+        let alreadyUsed = previousSales.reduce(
             (total, item) =>
                 total + item.portionsSold + item.wasted, 0
         );
 
-        const availableStock = totalProduced - alreadyUsed;
+        // Include older sales without batchId for the original batch
+        if (isOriginalBatch) {
+            const oldSales = await sale.find({
+                productName,
+                batchId: { $exists: false }
+            });
+
+            alreadyUsed += oldSales.reduce(
+                (total, item) =>
+                    total + item.portionsSold + item.wasted, 0
+            );
+        }
+
+        const availableStock = currentBatch.portions - alreadyUsed;
 
         if (portionsSold + wasted > availableStock) {
             return res.status(400).json({
@@ -67,6 +91,7 @@ router.post('/', async (req, res) => {
         const newSale = new sale({
             saleDate: date,
             productName,
+            batchId: currentBatch._id,
             portionsSold,
             totalRevenue: portionsSold * 6,
             wasted,
